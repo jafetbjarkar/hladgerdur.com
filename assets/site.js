@@ -17,13 +17,90 @@
   };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 
+  /* ——— Language: ?lang= → saved choice → browser → English ——— */
+  var L = window.I18N || { langs: ["en"], ui: {} };
+  var LANG = (function () {
+    var ok = function (x) { return x && L.langs.indexOf(x) > -1 ? x : null; };
+    var q = null, saved = null;
+    try { q = new URLSearchParams(location.search).get("lang"); } catch (e) {}
+    try { saved = localStorage.getItem("hi-lang"); } catch (e) {}
+    var nav = (navigator.languages || [navigator.language || ""]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); });
+    var fromNav = null;
+    for (var i = 0; i < nav.length && !fromNav; i++) fromNav = ok(nav[i]);
+    return ok(q) || ok(saved) || fromNav || "en";
+  })();
+  try { localStorage.setItem("hi-lang", LANG); } catch (e) {}
+  root.lang = LANG;
+  var T = function (key) {
+    var e = L.ui[key];
+    if (!e) return "";
+    return e[LANG] != null ? e[LANG] : (e.en || "");
+  };
+  var altOf = function (w) { var a = L.alt && L.alt[w.src]; return (a && a[LANG]) || w.alt || ""; };
+  var subOf = function (w) {
+    if (!w.subtitle || LANG === "is") return null;
+    if (LANG === "it" && L.subtitleIt && L.subtitleIt[w.subtitle]) return L.subtitleIt[w.subtitle];
+    return w.subtitle;
+  };
+  var medOf = function (w) { var m = L.medium && L.medium[w.medium]; return w.medium ? ((m && m[LANG]) || w.medium) : null; };
+
+  // static strings
+  document.title = T("doc.title") || document.title;
+  var md = $('meta[name="description"]'); if (md && T("doc.desc")) md.setAttribute("content", T("doc.desc"));
+  var ogt = $('meta[property="og:title"]'); if (ogt && T("doc.title")) ogt.setAttribute("content", T("doc.title"));
+  document.querySelectorAll("[data-i18n]").forEach(function (n) {
+    var v = T(n.getAttribute("data-i18n"));
+    if (v) n.innerHTML = v; else if (L.ui[n.getAttribute("data-i18n")]) { n.innerHTML = ""; n.hidden = true; }
+  });
+  document.querySelectorAll("[data-i18n-attr]").forEach(function (n) {
+    n.getAttribute("data-i18n-attr").split(";").forEach(function (pair) {
+      var kv = pair.split(":"); var v = T(kv[1]); if (v) n.setAttribute(kv[0], v);
+    });
+  });
+  // palette glosses
+  document.querySelectorAll(".palette li i").forEach(function (n, i) {
+    var g = L.palette && L.palette[LANG]; n.textContent = g ? g[i] : ""; n.hidden = !g;
+  });
+  // language switch
+  document.querySelectorAll(".lang a").forEach(function (a) {
+    var code = a.getAttribute("data-lang");
+    if (code === LANG) a.setAttribute("aria-current", "true");
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      try { localStorage.setItem("hi-lang", code); } catch (x) {}
+      location.href = location.pathname + "?lang=" + code + location.hash;
+    });
+  });
+  // CV
+  document.querySelectorAll("[data-cv]").forEach(function (ol) {
+    var rows = (L.CV && L.CV[ol.getAttribute("data-cv")]) || [];
+    ol.innerHTML = rows.map(function (r) {
+      var place = r.p[LANG] || r.p.en;
+      return "<li><time>" + r.y + "</time><span>" + (r.t ? "<i>" + esc(r.t) + "</i>, " : "") + esc(place) + "</span></li>";
+    }).join("");
+  });
+  // Essay with two versions (English / Italian original)
+  document.querySelectorAll(".essay__body[data-show]").forEach(function (b) {
+    var btn = b.querySelector(".essay__swap");
+    var set = function (v) {
+      b.setAttribute("data-show", v);
+      b.querySelectorAll(".ver").forEach(function (x) { x.hidden = x.getAttribute("data-ver") !== v; });
+      if (btn) btn.textContent = T(v === "en" ? "essay1.to.it" : "essay1.to.en");
+      var note = b.closest(".essay").querySelector(".essay__note");
+      if (note) note.hidden = !(LANG === "is" && v === "en");
+    };
+    set(LANG === "it" ? "it" : "en");
+    if (btn) btn.addEventListener("click", function () { set(b.getAttribute("data-show") === "en" ? "it" : "en"); });
+  });
+  document.querySelectorAll(".essay__src").forEach(function (n) { if (!n.textContent.trim()) n.hidden = true; });
+
   function labelHTML(w) {
     var h = "";
     if (w.title) h += '<span class="label__title">' + esc(w.title) +
-      (w.subtitle ? ' <em class="label__sub">' + esc(w.subtitle) + "</em>" : "") + "</span>";
+      (subOf(w) ? ' <em class="label__sub">' + esc(subOf(w)) + "</em>" : "") + "</span>";
     var meta = [];
     if (w.year) meta.push(w.year);
-    if (w.medium) meta.push(esc(w.medium));
+    if (medOf(w)) meta.push(esc(medOf(w)));
     if (w.size) meta.push(esc(w.size) + " cm");
     if (meta.length) h += '<span class="label__meta">' + meta.join(" · ") + "</span>";
     return h;
@@ -35,9 +112,9 @@
     b.dataset.open = i;
     b.style.setProperty("--ar", w.w + " / " + w.h);
     b.style.setProperty("--tone", w.tone);
-    b.setAttribute("aria-label", "View " + (w.title || "painting"));
+    b.setAttribute("aria-label", T("view.work") + " " + (w.title || T("painting")));
     var img = new Image();
-    img.alt = w.alt || "";
+    img.alt = altOf(w);
     img.width = w.w; img.height = w.h;
     img.decoding = "async";
     if (!eager) img.loading = "lazy";
@@ -62,6 +139,8 @@
   if (heroLabel && W[HI]) heroLabel.innerHTML = labelHTML(W[HI]);
   if (heroFrame && W[HI]) {
     heroFrame.dataset.open = HI;
+    heroFrame.setAttribute("aria-label", T("view.work") + " " + W[HI].title);
+    heroFrame.querySelector("img").alt = altOf(W[HI]);
     heroFrame.style.setProperty("--ar", W[HI].w + " / " + W[HI].h);
     heroFrame.style.setProperty("--tone", W[HI].tone);
     watchLoad(heroFrame.querySelector("img"));
@@ -81,7 +160,7 @@
 
   var salon = $("#salon");
   var isLand = function (w) { return w.w / w.h > 1.12; };
-  var yearOf = function (w) { return w.year || "Undated"; };
+  var yearOf = function (w) { return w.year || ({ is: "Ótímasett", en: "Undated", it: "Senza data" })[LANG]; };
   function yearMark(y, row) {
     var m = el("div", "year-mark", '<span class="year-mark__y">' + y + "</span>");
     m.style.gridColumn = "1 / -1";
@@ -220,7 +299,7 @@
     var w = W[cur];
     var swap = function () {
       vImg.src = "works/" + w.src + "-1600.jpg";
-      vImg.alt = w.alt || "";
+      vImg.alt = altOf(w);
       vLabel.innerHTML = labelHTML(w);
       dlg.style.setProperty("--vt", w.tone);
       var ready = function () { vImg.classList.remove("is-swapping"); };
