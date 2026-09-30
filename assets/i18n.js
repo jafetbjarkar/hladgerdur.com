@@ -1,6 +1,6 @@
 /* Translations for the site: Icelandic (is), English (en), Italian (it).
    UI strings are looked up by key from data-i18n / data-i18n-attr in index.html.
-   The CV is rendered from CV below. Work titles are the artist's own and are not translated. */
+   The CV is rendered from CV below. Work titles live in works.js (Icelandic + title_en/title_it). */
 window.I18N = {
   langs: ["is", "en", "it"],
   names: { is: "Íslenska", en: "English", it: "Italiano" },
@@ -69,8 +69,6 @@ window.I18N = {
     "contact.studio": { is: "Vinnustofa", en: "Studio", it: "Studio" },
     "contact.gallery":{ is: "Gallerí", en: "Gallery", it: "Galleria" },
     "contact.italy":  { is: "Varese, Ítalíu", en: "Varese, Italy", it: "Varese, Italia" },
-    "palette.label":  { is: "Litir síðunnar, teknir úr málverkunum", en: "Colours of the site, sampled from the paintings", it: "Colori del sito, tratti dai dipinti" },
-    "palette.cap":    { is: "Litir teknir úr málverkunum", en: "Colours sampled from the paintings", it: "Colori tratti dai dipinti" },
     "foot.rights":    { is: "Öll myndverk eru í eigu listakonunnar", en: "All images are the property of the artist", it: "Tutte le immagini sono di proprietà dell'artista" },
     "viewer.label":   { is: "Myndaskoðari", en: "Painting viewer", it: "Visualizzatore" },
     "viewer.prev":    { is: "Fyrra verk", en: "Previous painting", it: "Opera precedente" },
@@ -81,19 +79,9 @@ window.I18N = {
     "painting":       { is: "málverk", en: "painting", it: "dipinto" }
   },
 
-  /* Palette glosses: the Icelandic name is shown in every language, the gloss only in en/it. */
-  palette: {
-    en: ["hoarfrost", "stone", "skin", "fog", "basalt", "earth", "low tide", "night", "the red dress"],
-    it: ["brina", "pietra", "pelle", "nebbia", "basalto", "terra", "bassa marea", "notte", "il vestito rosso"]
-  },
 
   medium: { "Oil on canvas": { is: "Olía á striga", en: "Oil on canvas", it: "Olio su tela" } },
 
-  /* Italian versions of the English subtitles; Icelandic shows no subtitle (the title is already Icelandic). */
-  subtitleIt: {
-    "The Search": "La ricerca", "The Mask II": "La maschera II", "The Small Coffeeshop": "Il piccolo caffè",
-    "Waiting": "L'attesa", "Sleepwalker": "Sonnambula", "Shadow": "L'ombra", "Verbal Silence": "Silenzio verbale"
-  },
 
   /* Alt text per work (English lives in works.js). */
   alt: {

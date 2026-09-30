@@ -37,10 +37,10 @@
     return e[LANG] != null ? e[LANG] : (e.en || "");
   };
   var altOf = function (w) { var a = L.alt && L.alt[w.src]; return (a && a[LANG]) || w.alt || ""; };
+  /* Titles are Icelandic; English and Italian visitors also see the title in their language. */
   var subOf = function (w) {
-    if (!w.subtitle || LANG === "is") return null;
-    if (LANG === "it" && L.subtitleIt && L.subtitleIt[w.subtitle]) return L.subtitleIt[w.subtitle];
-    return w.subtitle;
+    var t = LANG === "en" ? w.title_en : LANG === "it" ? w.title_it : null;
+    return t && t !== w.title ? t : null;
   };
   var medOf = function (w) { var m = L.medium && L.medium[w.medium]; return w.medium ? ((m && m[LANG]) || w.medium) : null; };
 
@@ -56,10 +56,6 @@
     n.getAttribute("data-i18n-attr").split(";").forEach(function (pair) {
       var kv = pair.split(":"); var v = T(kv[1]); if (v) n.setAttribute(kv[0], v);
     });
-  });
-  // palette glosses
-  document.querySelectorAll(".palette li i").forEach(function (n, i) {
-    var g = L.palette && L.palette[LANG]; n.textContent = g ? g[i] : ""; n.hidden = !g;
   });
   // language switch
   document.querySelectorAll(".lang a").forEach(function (a) {
