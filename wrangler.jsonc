@@ -1,0 +1,11 @@
+// Cloudflare Worker that serves this folder as a static site.
+// Deployed by .github/workflows/deploy.yml on every push to master.
+// Files listed in .assetsignore are not uploaded.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hladgerdur",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  }
+}

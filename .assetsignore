@@ -1,0 +1,13 @@
+# Not part of the public site (read by wrangler deploy)
+.git
+.github
+.vscode
+.DS_Store
+**/.DS_Store
+.codekit-cache
+.gitignore
+.assetsignore
+wrangler.jsonc
+node_modules
+.wrangler
+art/faedinga-greidsluaae-26-02-2026.pdf
